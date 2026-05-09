@@ -179,9 +179,10 @@ def download_sections(graph_client, sections, path, select=None, indent=0,
 def download_pages(graph_client, pages, path, select=None, indent=0,
                    overwrite=False):
     pages, select = filter_items(pages, select, 'pages', indent)
-    pages = sorted([(page['order'], page) for page in pages])
+    pages = sorted(pages, key=lambda page: (page.get('order', float('inf')), page.get('title', '')))
     level_dirs = [None] * 4
-    for order, page in pages:
+    for page in pages:
+        order = page['order']
         level = page['level']
         page_title = sanitize_filename(f'{order} {page["title"]}', platform='auto')
         indent_print(indent, f'Opening page {page_title}')
